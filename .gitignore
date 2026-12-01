@@ -22,3 +22,5 @@ dbt_project/dbt_packages/
 .vscode/
 .DS_Store
 Thumbs.db
+
+watermarks.json

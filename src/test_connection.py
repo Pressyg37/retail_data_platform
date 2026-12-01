@@ -18,3 +18,16 @@ try:
 except Exception as error:
     print("Source database connection failed.")
     print(error)
+
+from db import warehouse_engine
+
+try:
+    with warehouse_engine.connect() as connection:
+        result = connection.exec_driver_sql(
+            "SELECT current_database()"
+        )
+        print("Warehouse connection successful!")
+        print("Database:", result.scalar())
+
+except Exception as error:
+    print("Warehouse connection failed:", error)

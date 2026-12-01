@@ -1,13 +1,14 @@
 
+from logger import logger
 from sqlalchemy import MetaData, Table
 from sqlalchemy.dialects.postgresql import insert
 
-from db import warehouse_engine
+from db import warehouse_engine, connect_with_retry
 
 
 def load_table(dataframe, table_name, primary_key):
     if dataframe.empty:
-        print(f"No records to load into staging.{table_name}")
+        logger.info(f"No records to load into staging.{table_name}")
         return
 
     # Replace missing values with None
@@ -26,10 +27,10 @@ def load_table(dataframe, table_name, primary_key):
     records = dataframe.to_dict(orient="records")
 
     # Prepare PostgreSQL upsert
-    statement = insert(table).values(records)
+    statement = insert(table)
 
     update_values = {
-        column.name: getattr(statement.excluded, column.name)
+        column.name: statement.excluded[column.name]
         for column in table.columns
         if column.name != primary_key
     }
@@ -39,10 +40,16 @@ def load_table(dataframe, table_name, primary_key):
         set_=update_values
     )
 
+    # Load records in batches of 500
+    batch_size = 500
+
     # Execute inside a transaction
     with warehouse_engine.begin() as connection:
-        connection.execute(statement)
+        for start in range(0, len(records), batch_size):
+            batch = records[start:start + batch_size]
 
-    print(
-        f"Upserted {len(dataframe)} rows into staging.{table_name}"
+            connection.execute(statement, batch)
+
+    logger.info(
+        f"Upserted {len(records)} rows into staging.{table_name}"
     )
