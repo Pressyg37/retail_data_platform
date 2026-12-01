@@ -1,9 +1,10 @@
 
+
 from extract import extract_table
 from load import load_table
 
-# Extract customers from Supabase
-customers_df = extract_table("customers")
+# Extract categories
+categories_df = extract_table("categories")
 
-# Load customers into the local warehouse
-load_table(customers_df, "customers", "customer_id")
+# Upsert categories into the warehouse
+load_table(categories_df, "categories", "category_id")
