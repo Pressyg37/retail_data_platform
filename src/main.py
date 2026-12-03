@@ -1,8 +1,8 @@
 
-from extract import extract_table, extract_table_chunks
-from load import load_table
-from logger import logger
-from watermark import load_watermark, save_watermark
+from src.extract import extract_table, extract_table_chunks
+from src.load import load_table
+from src.logger import logger
+from src.watermark import load_watermark, save_watermark
 
 
 tables = {

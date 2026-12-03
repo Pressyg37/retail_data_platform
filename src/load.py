@@ -1,9 +1,9 @@
 
-from logger import logger
+from src.logger import logger
 from sqlalchemy import MetaData, Table
 from sqlalchemy.dialects.postgresql import insert
 
-from db import warehouse_engine, connect_with_retry
+from src.db import warehouse_engine, connect_with_retry
 
 
 def load_table(dataframe, table_name, primary_key):

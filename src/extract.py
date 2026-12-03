@@ -1,10 +1,8 @@
 
-
-from logger import logger
+from src.logger import logger
 import pandas as pd
 from sqlalchemy import text
-
-from db import source_engine, connect_with_retry
+from src.db import source_engine, connect_with_retry
 
 
 TABLES = {

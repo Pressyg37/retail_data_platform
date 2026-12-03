@@ -1,9 +1,9 @@
 
-from logger import logger
+from src.logger import logger
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 
-from config import SOURCE_DB, WAREHOUSE_DB
+from src.config import SOURCE_DB, WAREHOUSE_DB
 
 
 def create_db_engine(db_config):
