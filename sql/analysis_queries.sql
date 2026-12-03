@@ -39,6 +39,7 @@ SELECT
 FROM revenue_comparison
 ORDER BY sales_month;
 
+-- Query 1 Shows monthly revenue trends and how sales change compared with the previous month.
 
 -- 2. Checking Top 5 Products by Revenue Within Each Category
 
@@ -60,6 +61,7 @@ WITH product_revenue AS (
     WHERE o.status IN ('complete', 'completed')
     GROUP BY
         c.category_name,
+        p.product_id,
         p.product_name
 ),
 
@@ -84,6 +86,7 @@ FROM ranked_products
 WHERE product_rank <= 5
 ORDER BY category_name, product_rank;
 
+-- Query 2 Identifies the five highest-revenue products in each product category.
 
 -- 3. Checking Customer Lifetime Value and Customer Tiers
 
@@ -130,6 +133,7 @@ SELECT
 FROM customer_ranking
 ORDER BY lifetime_value DESC;
 
+-- Query 3 Ranks customers by lifetime spending and groups them into Gold, Silver and Bronze tiers.
 
 -- 4. Checking Payment Success Rate by Payment Method
 
@@ -152,6 +156,7 @@ FROM analytics.stg_payments
 GROUP BY payment_method
 ORDER BY success_rate_percentage DESC;
 
+-- Query 4 Shows the proportion of payment transactions that were successful for each payment method.
 
 -- 5. Checking New vs Returning Customers Each Month
 
@@ -189,3 +194,5 @@ JOIN first_purchase fp
     ON co.customer_id = fp.customer_id
 GROUP BY co.order_month
 ORDER BY co.order_month;
+
+-- Query 5 Tracks how many customers are making their first purchase versus returning purchases each month.
