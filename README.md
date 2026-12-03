@@ -79,7 +79,7 @@ retail-data-platform/
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone https://github.com/Pressyg37/retail_data_platform.git
 cd retail-data-platform
 ```
 
@@ -165,6 +165,71 @@ The queries are available in `sql/analysis_queries.sql`.
 ## Data Warehouse Design
 
 The analytical warehouse follows a **star schema** consisting of one fact table and four dimension tables.
+
+```mermaid
+erDiagram
+    DIM_CUSTOMER ||--o{ FACT_ORDER_ITEMS : places
+    DIM_PRODUCT ||--o{ FACT_ORDER_ITEMS : contains
+    DIM_DATE ||--o{ FACT_ORDER_ITEMS : records
+    DIM_ADDRESS ||--o{ FACT_ORDER_ITEMS : ships_to
+
+    DIM_CUSTOMER {
+        varchar customer_key PK
+        bigint customer_id
+        string first_name
+        string last_name
+        string email
+        string city
+        string country
+    }
+
+    DIM_PRODUCT {
+        varchar product_key PK
+        bigint product_id
+        string product_name
+        string sku
+        string category_name
+        decimal unit_price
+        decimal cost_price
+    }
+
+    DIM_DATE {
+        int date_key PK
+        date full_date
+        int year
+        int month
+        int day
+    }
+
+    DIM_ADDRESS {
+        varchar address_key PK
+        bigint address_id
+        bigint customer_id
+        string address_type
+        string address_line
+        string city
+        string state
+        string country
+        string postal_code
+        boolean is_default
+    }
+
+    FACT_ORDER_ITEMS {
+        bigint order_item_id PK
+        bigint order_id
+        varchar customer_key FK
+        varchar product_key FK
+        int date_key FK
+        varchar address_key FK
+        int quantity
+        decimal unit_price
+        decimal discount_pct
+        decimal gross_amount
+        decimal discount_amount
+        decimal net_sales_amount
+        timestamp updated_at
+    }
+```
 
 ### Fact Table
 - `dbt_fact_order_items`: Stores individual order item transactions and sales measures.
