@@ -1,6 +1,6 @@
-
 # Environment variables and secrets
 .env
+.env.*
 
 # Python virtual environment
 .venv/
@@ -17,10 +17,12 @@ logs/
 dbt_project/target/
 dbt_project/logs/
 dbt_project/dbt_packages/
+dbt_project/.user.yml
 
 # Editor and OS files
 .vscode/
 .DS_Store
 Thumbs.db
 
+# Watermarks
 watermarks.json
