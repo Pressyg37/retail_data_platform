@@ -1,0 +1,16 @@
+name: retail_dbt
+version: '1.0.0'
+config-version: 2
+
+profile: retail_dbt
+
+model-paths: ["models"]
+seed-paths: ["models/seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
