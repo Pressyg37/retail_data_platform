@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: mart_category_sales
+    columns:
+      - name: category_name
+        data_tests:
+          - unique
+          - not_null
+      - name: units_sold
+        data_tests:
+          - not_null
+      - name: net_sales_amount
+        data_tests:
+          - not_null
