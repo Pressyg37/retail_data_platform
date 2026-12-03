@@ -124,7 +124,7 @@ Configure your PostgreSQL connection in the dbt `profiles.yml` file.
 python -m src.main
 ```
 
-This coomand executes the data ingestion pipeline, extracting data from the source database and loading it into the local PostgreSQL staging schema.
+This command executes the data ingestion pipeline, extracting data from the source database and loading it into the local PostgreSQL staging schema.
 
 ### 2. Run dbt Transformations
 
