@@ -80,8 +80,12 @@ retail-data-platform/
 
 ```bash
 git clone https://github.com/Pressyg37/retail_data_platform.git
-cd retail-data-platform
-```
+cd retail_data_platform
+
+python -m venv .venv
+.venv\Scripts\activate
+
+pip install -r requirements.txt
 
 ### 2. Create a Virtual Environment
 
