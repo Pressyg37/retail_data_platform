@@ -3,10 +3,13 @@
 
 ```mermaid
 erDiagram
-    DIM_CUSTOMER ||--o{ FACT_ORDER_ITEMS : places
+    DIM_CUSTOMER ||--o{ FACT_ORDER_ITEMS : relates_to
     DIM_PRODUCT ||--o{ FACT_ORDER_ITEMS : contains
     DIM_DATE ||--o{ FACT_ORDER_ITEMS : records
     DIM_ADDRESS ||--o{ FACT_ORDER_ITEMS : ships_to
+
+    DIM_CUSTOMER ||--o{ FACT_PAYMENTS : makes
+    DIM_DATE ||--o{ FACT_PAYMENTS : records
 
     DIM_CUSTOMER {
         varchar customer_key PK
@@ -64,15 +67,31 @@ erDiagram
         decimal net_sales_amount
         timestamp updated_at
     }
+
+    FACT_PAYMENTS {
+        bigint payment_id PK
+        bigint order_id
+        varchar customer_key FK
+        int payment_date_key FK
+        string payment_method
+        string payment_status
+        decimal amount
+        string transaction_ref
+        timestamp paid_at
+        timestamp created_at
+        timestamp updated_at
+    }
 ```
 
-## Fact Table Grain
+fact table grains
+FACT_ORDER_ITEMS: One row represents one individual product line item within an order.
 
-One row in `FACT_ORDER_ITEMS` represents one individual product line item within an order.
+FACT_PAYMENTS: One row represents one individual payment transaction. An order may have multiple payment transactions.
 
-## Design Decisions
+design decisions
 
-- I used star schema  to simplify analytical queries and surrogate keys were generated using MD5 hashes for the customer, product and address dimensions.
-- The date dimension uses an integer date key in YYYYMMDD format.
-- I stored the category information directly in the product dimension to avoid unnecessary snowflaking.
-- I also kept address dimension separate to support analysis by customer shipping location.
+- The warehouse uses a fact constellation (galaxy) schema, with two fact tables sharing customer and date dimensions.
+- FACT_PAYMENTS supports analysis of payment methods, transaction amounts and payment statuses.
+- Payment dates use paid_at, falling back to created_at when paid_at is unavailable.
+- Customer information for payments is obtained through the relationship between payments and orders.
+- The two fact tables have different grains and should be analysed separately to avoid double-counting.

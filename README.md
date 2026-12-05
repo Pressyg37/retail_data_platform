@@ -109,6 +109,7 @@ pip install -r requirements.txt
 
 Create a `.env` file in the project root and provide the required database connection details.
 
+
 Do not share or commit your actual database credentials.
 
 ### 5. Configure dbt
@@ -172,10 +173,13 @@ The analytical warehouse follows a **star schema** consisting of one fact table 
 
 ```mermaid
 erDiagram
-    DIM_CUSTOMER ||--o{ FACT_ORDER_ITEMS : places
+    DIM_CUSTOMER ||--o{ FACT_ORDER_ITEMS : relates_to
     DIM_PRODUCT ||--o{ FACT_ORDER_ITEMS : contains
     DIM_DATE ||--o{ FACT_ORDER_ITEMS : records
     DIM_ADDRESS ||--o{ FACT_ORDER_ITEMS : ships_to
+
+    DIM_CUSTOMER ||--o{ FACT_PAYMENTS : makes
+    DIM_DATE ||--o{ FACT_PAYMENTS : records
 
     DIM_CUSTOMER {
         varchar customer_key PK
@@ -233,10 +237,32 @@ erDiagram
         decimal net_sales_amount
         timestamp updated_at
     }
+
+    FACT_PAYMENTS {
+        bigint payment_id PK
+        bigint order_id
+        varchar customer_key FK
+        int payment_date_key FK
+        string payment_method
+        string payment_status
+        decimal amount
+        string transaction_ref
+        timestamp paid_at
+        timestamp created_at
+        timestamp updated_at
+    }
 ```
 
-### Fact Table
-- `dbt_fact_order_items`: Stores individual order item transactions and sales measures.
+### Fact Table Design
+
+The warehouse uses a fact constellation (galaxy) schema consisting of two fact tables:
+
+- **FACT_ORDER_ITEMS:** One row represents an individual product line item within an order. It supports sales analysis by product, customer, date and shipping address.
+- **FACT_PAYMENTS:** One row represents an individual payment transaction. It supports analysis of payment amounts, payment methods and payment statuses.
+
+Both fact tables share the customer and date dimensions. Payment customer information is obtained through the relationship between payments and orders.
+
+
 
 ### Dimension Tables
 - `dbt_dim_customer`: Contains customer information.
@@ -246,10 +272,11 @@ erDiagram
 
 ### Fact Table Grain
 
-Each row in the fact table represents one product line item within an order.
+FACT_ORDER_ITEMS: Each row in the fact table represents one product line item within an order.
+
+FACT_PAYMENTS: One row represents one individual payment transaction. An order may have multiple payment transactions.
 
 The warehouse supports analysis of sales performance, products, customers, dates and shipping locations.
-
 
 ## Data Quality and Testing
 
@@ -261,11 +288,17 @@ Data quality was maintained through standardization and validation processes.
 
 ### Test Results
 
-The full dbt test suite completed successfully:
+The initial full dbt test suite completed successfully:
 
-- **33 tests passed**
-- **0 errors**
-- **0 warnings**
+- Tests passed: 33
+- Errors: 0
+- Warnings: 0
+
+Following the addition of `dbt_fact_payments`, payment-specific tests were executed:
+
+- Tests passed: 9
+- Errors: 0
+- Warnings: 0
 
 Further details are available in `docs/data_quality.md`.
 
